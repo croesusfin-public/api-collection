@@ -1823,8 +1823,13 @@ paths:
     post:
       tags:
       - Models
-      summary: Assigns accounts, clients, relationships, or sleeves to a model.
-      description: '`min ref 2026-12 (90.54)`'
+      summary: Assigns accounts, clients, or relationships to a model.
+      description: "`min ref 2027-04 (90.55)`\r\n            \r\nThe assignment is\
+        \ all-or-nothing: if any assignee cannot be assigned, none is assigned.\r\n\
+        \            \r\nResponse codes:\r\n- `200 OK` without body: every assignee\
+        \ was assigned.\r\n- `400 Bad Request`: the request is invalid (empty list,\
+        \ more than 10 assignees or unsupported type),\r\n  or an assignee cannot\
+        \ be assigned; no assignee is assigned."
       operationId: assignModel
       parameters:
       - name: modelId
@@ -1836,7 +1841,7 @@ paths:
           format: int32
       requestBody:
         description: Croesus.PortfolioApplicationService.Core.Contracts.Public.Models.ModelAssignRequest
-          The assign request containing the context type and entity identifiers.
+          The assign request containing the assignee type and identifiers.
         content:
           application/json:
             schema:
@@ -1859,7 +1864,7 @@ paths:
       tags:
       - Models
       summary: Removes accounts, clients, or relationships from a model.
-      description: "`min ref 2026-12 (90.54)`\r\n            \r\nEach assignee is\
+      description: "`min ref 2027-04 (90.55)`\r\n            \r\nEach assignee is\
         \ processed independently: valid assignees are removed even if others fail.\r\
         \nThe response contains one error message per assignee that could not be removed\r\
         \n(not assigned to the model, locked account, or sleeve account).\r\nDuplicate\
@@ -1868,7 +1873,7 @@ paths:
         \n- `200 OK` with messages: the request was processed, but the assignees listed\
         \ in the messages were not removed\r\n  (partial success, or no assignee removed\
         \ at all). Callers must inspect the messages.\r\n- `400 Bad Request`: the\
-        \ request is invalid (empty list, more than 100 assignees, null assignee,\r\
+        \ request is invalid (empty list, more than 10 assignees, null assignee,\r\
         \n  invalid identifier or unsupported type); no assignee is removed.\r\n-\
         \ `403 Forbidden`: the user is not allowed to manage models, or to assign\
         \ models of this model's type;\r\n  no assignee is removed.\r\n- `404 Not\
@@ -6932,20 +6937,17 @@ components:
       description: Represents information related to a transaction or operation, including
         the requested ISO currency code.
     ModelAssignRequest:
-      required:
-      - ContextIds
-      - ContextType
       type: object
       properties:
-        ContextType:
-          $ref: '#/components/schemas/ModelContext'
-        ContextIds:
+        AssigneeType:
+          $ref: '#/components/schemas/ModelAssigneeType'
+        AssigneeIds:
           type: array
           items:
             type: integer
             format: int32
-          description: The list of account, client, relationship, or sleeve identifiers
-            to assign.
+          description: The identifiers of the accounts, clients or relationships to
+            assign.
       description: Request body for assigning accounts, clients, or relationships
         to a model.
     ModelAssigneeResponse:
@@ -7051,24 +7053,14 @@ components:
           description: Always null since its not an error
           nullable: true
       description: Standard generic response wrapper
-    ModelAssigneeSelection:
-      type: object
-      properties:
-        AssigneeId:
-          type: integer
-          description: Gets or sets the identifier for the assignee, assigned to the
-            model.
-          format: int32
-        AssigneeType:
-          $ref: '#/components/schemas/AssigneeType'
-      description: Represents an assignee selection.
-    ModelContext:
+    ModelAssigneeType:
       enum:
       - Account
       - Client
       - Relationship
-      - Sleeve
       type: string
+      description: Type of an assignee of a model, used by the public routes that
+        assign assignees to a model and remove them from it.
     ModelCreateRequest:
       type: object
       properties:
@@ -7348,11 +7340,22 @@ components:
         Assignees:
           type: array
           items:
-            $ref: '#/components/schemas/ModelAssigneeSelection'
+            $ref: '#/components/schemas/ModelUnassignee'
           description: 'The list of assignees (identifier and type: Account, Client
             or Relationship) to remove from the model.'
       description: Request body for removing accounts, clients, or relationships from
         a model.
+    ModelUnassignee:
+      type: object
+      properties:
+        AssigneeId:
+          type: integer
+          description: The identifier of the account, client or relationship to remove
+            from the model.
+          format: int32
+        AssigneeType:
+          $ref: '#/components/schemas/ModelAssigneeType'
+      description: An assignee (identifier and type) to remove from a model.
     MonthlyProjectedIncomeAssetClass:
       type: object
       properties:

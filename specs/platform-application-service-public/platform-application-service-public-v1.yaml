@@ -3924,6 +3924,11 @@ components:
           description: Description of the alternative of the replacement, or null
             when none is defined.
           nullable: true
+        AlternativeSecurityNumber:
+          type: string
+          description: Number of the alternative of the replacement (SECUFIRM), or
+            null when none is defined.
+          nullable: true
         IsInConflict:
           type: boolean
           description: Indicates if the substitute security is in conflict.
