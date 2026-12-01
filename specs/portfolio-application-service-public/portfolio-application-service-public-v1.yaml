@@ -1164,7 +1164,9 @@ paths:
           format: date-time
       - name: requestedCurrency
         in: query
-        description: The currency in which to display the results (e.g. CAD, USD).
+        description: "Required. The currency in which to display the results (e.g.\
+          \ CAD, USD). The amounts of every account are\r\nconverted to this currency,\
+          \ so the totals of accounts held in different currencies can be added up."
         schema:
           type: string
       responses:
@@ -1262,7 +1264,9 @@ paths:
           format: date-time
       - name: requestedCurrency
         in: query
-        description: The currency in which to display the results (e.g. CAD, USD).
+        description: "Required. The currency in which to display the results (e.g.\
+          \ CAD, USD). The amounts of every account are\r\nconverted to this currency,\
+          \ so the totals of accounts held in different currencies can be added up."
         schema:
           type: string
       responses:
@@ -1360,7 +1364,9 @@ paths:
           format: date-time
       - name: requestedCurrency
         in: query
-        description: The currency in which to display the results (e.g. CAD, USD).
+        description: "Required. The currency in which to display the results (e.g.\
+          \ CAD, USD). The amounts of every account are\r\nconverted to this currency,\
+          \ so the totals of accounts held in different currencies can be added up."
         schema:
           type: string
       responses:

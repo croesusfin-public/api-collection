@@ -724,6 +724,28 @@ components:
       type: string
       description: Enum representing the different types of portfolios that can be
         rebalanced.
+    BasketNotGroupedModel:
+      type: object
+      properties:
+        SecurityId:
+          type: integer
+          description: The security ID of the basket.
+          format: int32
+        Symbol:
+          type: string
+          description: The symbol of the basket.
+          nullable: true
+        AccountNumber:
+          type: string
+          description: The number of the account that holds the basket.
+          nullable: true
+        Quantity:
+          type: number
+          description: The quantity of the basket held in the account.
+          format: double
+      description: "A basket held in an account that could not be grouped by basket,\
+        \ because some of its components\r\nare not held in the account, or not in\
+        \ a quantity sufficient to cover every basket that holds them."
     BoardType:
       enum:
       - Undefined
@@ -826,6 +848,8 @@ components:
         IsFirmDefault:
           type: boolean
           description: Indique si la succursale est celle par défaut de la firme.
+        DefaultReportTitle:
+          $ref: '#/components/schemas/DictionaryValue'
       description: Reponse contenant les informations nécessaires pour afficher une
         branche
     BranchResponseIEnumerableStandard:
@@ -2769,6 +2793,25 @@ components:
           description: The version of the configuration.
           nullable: true
       description: Represents a request to create a feature configuration.
+    FieldAuthorization:
+      required:
+      - FieldName
+      type: object
+      properties:
+        FieldName:
+          type: string
+          description: Name of the field
+          nullable: true
+        CanRead:
+          type: boolean
+          description: Tells if the user can read the field
+        CanEdit:
+          type: boolean
+          description: Tells if the user can edit the field
+        IsMandatory:
+          type: boolean
+          description: Tells if the the field is mandatory
+      description: Class that represents the authorizations for a field
     FieldCategory:
       enum:
       - Informative
@@ -3074,6 +3117,27 @@ components:
           description: Always null since its not an error
           nullable: true
       description: Standard generic response wrapper
+    InaccessibleBasketModel:
+      type: object
+      properties:
+        SecurityId:
+          type: integer
+          description: The security ID of the basket.
+          format: int32
+        Symbol:
+          type: string
+          description: The symbol of the basket.
+          nullable: true
+        Description:
+          type: string
+          description: The description of the basket.
+          nullable: true
+        AccountNumber:
+          type: string
+          description: The number of the account that holds the basket.
+          nullable: true
+      description: A basket held in the portfolio whose composition the current user
+        is not allowed to see.
     IncomePeriodModel:
       required:
       - Income
@@ -3363,6 +3427,24 @@ components:
             \ module for this portfolio: a single\r\naccount (UMA rebalancing rights\
             \ when it has sleeves, the models feature otherwise) or a model\r\nthat\
             \ is not a basket. PREF_ENABLE_MODEL is required in every case (MROX-11136)."
+        BasketsNotGrouped:
+          type: array
+          items:
+            $ref: '#/components/schemas/BasketNotGroupedModel'
+          description: "The baskets left ungrouped when grouping by basket, because\
+            \ some of their components are not held\r\nin a sufficient quantity. The\
+            \ other baskets are grouped. Empty unless Croesus.PortfolioApplicationService.Core.Contracts.V1.Responses.Portfolio.MetadataModel.ActualGroupType\
+            \ is ByBasket."
+          nullable: true
+        InaccessibleBaskets:
+          type: array
+          items:
+            $ref: '#/components/schemas/InaccessibleBasketModel'
+          description: "The baskets whose composition the user is not allowed to see.\
+            \ When grouping by basket is requested and\r\nthis list is not empty,\
+            \ no basket is grouped and Croesus.PortfolioApplicationService.Core.Contracts.V1.Responses.Portfolio.MetadataModel.ActualGroupType\
+            \ is None."
+          nullable: true
       description: The Metadata of a portfolio.
     ModelAssigneeResponseSortingRuleModel:
       type: object
@@ -5681,6 +5763,45 @@ components:
           description: Always null since its not an error
           nullable: true
       description: Standard generic response wrapper
+    RepresentativeAuthorizationsResponse:
+      type: object
+      properties:
+        FieldAuthorizations:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldAuthorization'
+          description: "The authorizations of each field, named after the Croesus.PlatformApplicationService.Core.Contracts.V1.Responses.Representative.RepresentativeResponse\
+            \ properties.\r\nThe address lines have one entry per language (\"LocalizedAddresses.fr-CA\"\
+            , \"LocalizedAddresses.en-CA\"):\r\non a unilingual installation, only\
+            \ the session's language is shown, like in the legacy window."
+          nullable: true
+      description: "What the current user may modify on a representative code in the\
+        \ Preferences window's User tab. Only\r\nreturned for a code they may modify:\
+        \ a SYSADM any code, a FIRMADM the codes of their firm, the others the\r\n\
+        codes assigned to them."
+    RepresentativeAuthorizationsResponseStandard:
+      type: object
+      properties:
+        Time:
+          type: string
+          description: The UTC time at which the request was executed
+          format: date-time
+          readOnly: true
+        CorrelationId:
+          type: string
+          description: A unique string that is used to trace the flow to executed
+            request
+          nullable: true
+          readOnly: true
+        Response:
+          $ref: '#/components/schemas/RepresentativeAuthorizationsResponse'
+        Messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/StandardMessage'
+          description: Always null since its not an error
+          nullable: true
+      description: Standard generic response wrapper
     RepresentativePatchRequestJsonPatchDocument:
       title: RepresentativePatchRequest
       type: array
@@ -6828,8 +6949,9 @@ components:
           format: double
         Balance:
           type: number
-          description: The Balance for the summary.
+          description: The Balance for the summary. Null when unknown (N/A).
           format: double
+          nullable: true
         BalancePercent:
           type: number
           description: The Balance Percent for the summary.
@@ -7448,6 +7570,8 @@ components:
             \ la source\r\nne charge pas ce statut (listing des utilisateurs personnifiables,\
             \ sans filtres)."
           nullable: true
+        ReportTitle:
+          $ref: '#/components/schemas/DictionaryValue'
       description: Reponse contenant les informations nécessaires pour afficher une
         utilisateur
     UserResponseIEnumerableStandard:
